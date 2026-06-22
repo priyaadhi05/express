@@ -63,9 +63,8 @@ passport.use(
   new GoogleStrategy(
     {
       // these details get from google cloud , create acc
-      clientID:
-        "193748351485-5h6e5bc9119ohs0vsdso8j3dl306q7gs.apps.googleusercontent.com",
-      clientSecret: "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",
+      clientID: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       callbackURL: "http://localhost:3000/auth/google/cb",
     },
     async function (accessToken, refreshToken, profile, done) {
