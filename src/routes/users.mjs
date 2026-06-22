@@ -72,17 +72,35 @@ router.put("/api/users/:id", async (req, res) => {
   // return res.status(200).send({ msg: "user updated", user: users[index] });
 });
 
-router.patch("/api/users/:id", getUserIndexById, (req, res) => {
-  const userIndex = req.userIndex;
-  const { body } = req;
-  users[userIndex] = { ...users[userIndex], ...body };
-  return res.status(200).send({ msg: "patch work done" });
+router.patch("/api/users/:id", async (req, res) => {
+  // const { body } = req;
+  // const userIndex = req.userIndex;
+  // users[userIndex] = { ...users[userIndex], ...body };
+  // return res.status(200).send({ msg: "patch work done" });
+
+  try {
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updatedUser) {
+      return res.status(401).send("user not found for id");
+    }
+    return res.status(200).send(updatedUser);
+  } catch (error) {
+    return res.status(500).send(error.message);
+  }
 });
 
-router.delete("/api/users/:id", getUserIndexById, (req, res) => {
-  const userIndex = req.userIndex;
-  users.splice(userIndex, 1);
-  return res.status(200).send({ msg: `${req.params.id} deleted` });
+router.delete("/api/users/:id", async (req, res) => {
+  // const userIndex = req.userIndex;
+  // users.splice(userIndex, 1);
+  try {
+    const deleteUser = await User.findByIdAndDelete(req.params.id);
+    return res.status(200).send({ msg: `${req.params.id} deleted` });
+  } catch (error) {
+    return res.status(500).send(error.message);
+  }
 });
 
 router.post(

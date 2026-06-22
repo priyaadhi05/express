@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express, { json } from "express";
 import { createUserValidation } from "./utils/ValidationSchemas.mjs";
 import { validationResult, matchedData, checkSchema } from "express-validator";
@@ -8,7 +9,7 @@ import cookieParser from "cookie-parser";
 import session from "express-session";
 import { Strategy as LocalStrategy } from "passport-local";
 import passport from "passport";
-import { users } from "./utils/constants.mjs";
+// import { users } from "./utils/constants.mjs";
 import mongoose from "mongoose";
 import { User } from "./mongoose/schema/user.mjs";
 import { comparePassword, hashPassword } from "./utils/helper.mjs";

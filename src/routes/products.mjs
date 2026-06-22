@@ -1,42 +1,45 @@
 import Router from "express";
-import { products } from "../utils/constants.mjs";
-import { getParamsId } from "../utils/middleware.mjs";
+import { Products } from "../mongoose/schema/product.mjs";
 
 const router = Router();
 
-router.get("/api/products", (req, res) => {
-  req.session.visited = true;
-  console.log(req.sessionID);
-  const {
-    query: { filter, value },
-  } = req;
-  console.log(filter, value);
-  if (!filter || !value) {
-    return res.send(products);
+router.get("/api/products", async (req, res) => {
+  try {
+    const { filter, value } = req.query;
+    if (!filter || !value) {
+      const allProducts = await Products.find();
+      return res.send(allProducts);
+    }
+    const allProducts = await Products.find();
+    const filteredProduct = allProducts.filter((product) =>
+      product[filter]?.toLowerCase().includes(value?.toLowerCase())
+    );
+    return res.send(filteredProduct);
+  } catch (error) {
+    return res.status(500).send(error.message);
   }
-
-  const filteredProduct = products.filter((product) => {
-    return product[filter]?.toLowerCase().includes(value?.toLowerCase());
-  });
-  res.send(filteredProduct);
 });
 
-router.post("/api/products", (req, res) => {
-  console.log(req.body);
-  const { body } = req;
-  const newProd = { id: products[products.length - 1].id + 1, ...body };
-  products.push(newProd);
-  return res.status(201).send(req.body);
+router.post("/api/products", async (req, res) => {
+  try {
+    const newProduct = new Products(req.body);
+    const savedProduct = await newProduct.save();
+    return res.status(201).send(savedProduct);
+  } catch (error) {
+    return res.status(500).send(error.message);
+  }
 });
 
-router.get("/api/products/:id", getParamsId, (req, res) => {
-  const id = req.id;
-  const product = products.find((product) => product.id === id);
-
-  if (product) {
-    return res.send(product);
+router.get("/api/products/:id", async (req, res) => {
+  try {
+    const product = await Products.findById(req.params.id);
+    if (!product) {
+      return res.status(404).send("product not found");
+    }
+    return res.status(200).send(product);
+  } catch (error) {
+    return res.status(500).send(error.message);
   }
-  return res.send("product not found");
 });
 
 export default router;
